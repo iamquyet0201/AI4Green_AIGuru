@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AI 4 Green</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="ri-shield-keyhole-fill"></i>
+                <h1>Admin Dashboard</h1>
+                <p>Đăng nhập bằng tài khoản Google</p>
+            </div>
+
+            <button id="googleSignInBtn" class="google-signin-btn">
+                <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#4285F4"
+                        d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" />
+                    <path fill="#34A853"
+                        d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
+                    <path fill="#FBBC05"
+                        d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707 0-.593.102-1.17.282-1.709V4.958H.957C.347 6.173 0 7.548 0 9c0 1.452.348 2.827.957 4.042l3.007-2.335z" />
+                    <path fill="#EA4335"
+                        d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" />
+                </svg>
+                Đăng nhập với Google
+            </button>
+
+            <div class="login-note">
+                <i class="ri-information-line"></i>
+                <p>Chỉ tài khoản admin được phép truy cập</p>
+            </div>
+        </div>
+        <div class="login-footer">
+            <a href="../index.html">
+                <i class="ri-arrow-left-line"></i>
+                Quay lại trang chủ
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Toggle -->
+    <button id="menuToggle" class="menu-toggle hidden">
+        <i class="ri-menu-line"></i>
+    </button>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="admin-dashboard hidden">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <i class="ri-admin-line"></i>
+                <h2>Admin Panel</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="overview">
+                    <i class="ri-dashboard-line"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="#" class="nav-item" data-section="users">
+                    <i class="ri-user-line"></i>
+                    <span>Người dùng</span>
+                </a>
+                <a href="#" class="nav-item" data-section="projects">
+                    <i class="ri-recycle-line"></i>
+                    <span>Dự án</span>
+                </a>
+                <a href="#" class="nav-item" data-section="posts">
+                    <i class="ri-article-line"></i>
+                    <span>Bài viết</span>
+                </a>
+                <a href="#" class="nav-item" data-section="add-project">
+                    <i class="ri-add-circle-line"></i>
+                    <span>Thêm dự án</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <i class="ri-user-star-line"></i>
+                    <div>
+                        <div class="admin-name" id="adminName">Admin</div>
+                        <div class="admin-email" id="adminEmail">admin@ai4green.com</div>
+                    </div>
+                </div>
+                <button class="btn-logout" id="logoutBtn">
+                    <i class="ri-logout-box-line"></i>
+                    Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Header -->
+            <header class="admin-header">
+                <h1 id="sectionTitle">Tổng quan</h1>
+                <div class="header-actions">
+                    <button class="btn-refresh" id="refreshBtn">
+                        <i class="ri-refresh-line"></i>
+                        Làm mới
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Sections -->
+            <div class="admin-content">
+                <!-- Overview Section -->
+                <section id="section-overview" class="content-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"
+                                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="ri-user-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-label">Người dùng</div>
+                                <div class="stat-value" id="totalUsers">0</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon"
+                                style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                                <i class="ri-recycle-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-label">Dự án</div>
+                                <div class="stat-value" id="totalProjects">0</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon"
+                                style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                                <i class="ri-article-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-label">Bài viết</div>
+                                <div class="stat-value" id="totalPosts">0</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon"
+                                style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                                <i class="ri-time-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-label">Chờ duyệt</div>
+                                <div class="stat-value" id="totalPending">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity">
+                        <h2>Hoạt động gần đây</h2>
+                        <div id="recentActivity" class="activity-list">
+                            <!-- Activity items will be loaded here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Users Section -->
+                <section id="section-users" class="content-section">
+                    <div class="section-header">
+                        <input type="text" id="searchUsers" class="search-input" placeholder="Tìm kiếm người dùng...">
+                    </div>
+                    <div class="data-table">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>Tên</th>
+                                    <th>Email</th>
+                                    <th>Ngày tham gia</th>
+                                    <th>Dự án</th>
+                                    <th>Trạng thái</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Projects Section -->
+                <section id="section-projects" class="content-section">
+                    <div class="section-header">
+                        <input type="text" id="searchProjects" class="search-input" placeholder="Tìm kiếm dự án...">
+                        <select id="filterProjectStatus" class="filter-select">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="approved">Đã duyệt</option>
+                            <option value="pending">Chờ duyệt</option>
+                            <option value="rejected">Từ chối</option>
+                        </select>
+                    </div>
+                    <div class="data-table">
+                        <table id="projectsTable">
+                            <thead>
+                                <tr>
+                                    <th>Tiêu đề</th>
+                                    <th>Tác giả</th>
+                                    <th>Loại</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Trạng thái</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectsTableBody">
+                                <!-- Projects will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Posts Section -->
+                <section id="section-posts" class="content-section">
+                    <div class="section-header">
+                        <input type="text" id="searchPosts" class="search-input" placeholder="Tìm kiếm bài viết...">
+                        <select id="filterPostStatus" class="filter-select">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="approved">Đã duyệt</option>
+                            <option value="pending">Chờ duyệt</option>
+                            <option value="rejected">Từ chối</option>
+                        </select>
+                    </div>
+                    <div class="data-table">
+                        <table id="postsTable">
+                            <thead>
+                                <tr>
+                                    <th>Tiêu đề</th>
+                                    <th>Tác giả</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Lượt thích</th>
+                                    <th>Trạng thái</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="postsTableBody">
+                                <!-- Posts will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Add Project Section -->
+                <section id="section-add-project" class="content-section">
+                    <div class="form-card">
+                        <h2><i class="ri-add-circle-line"></i> Thêm dự án hệ thống</h2>
+                        <p>Tạo dự án mẫu sẽ hiển thị cho tất cả người dùng</p>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Thông tin cơ bản</h3>
+                        <div class="form-group">
+                            <label>Tên dự án *</label>
+                            <input type="text" id="projectName" placeholder="VD: Chậu cây từ chai nhựa">
+                        </div>
+                        <div class="form-group">
+                            <label>Mô tả *</label>
+                            <textarea id="projectDescription" rows="3" placeholder="Mô tả ngắn gọn..."></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Độ khó</label>
+                                <select id="projectDifficulty">
+                                    <option value="Dễ">Dễ</option>
+                                    <option value="Trung bình">Trung bình</option>
+                                    <option value="Khó">Khó</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Thời gian (phút)</label>
+                                <input type="number" id="projectTime" value="30" min="5">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Lĩnh vực</label>
+                            <select id="projectField">
+                                <option value="Sáng tạo">Sáng tạo</option>
+                                <option value="Trang trí">Trang trí</option>
+                                <option value="Vườn trồng">Vườn trồng</option>
+                                <option value="Đồ dùng">Đồ dùng</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ảnh bìa *</label>
+                            <div id="thumbnailDropZone" class="upload-zone">
+                                <div class="upload-content">
+                                    <i class="ri-image-add-line"></i>
+                                    <p>Kéo thả ảnh hoặc click để chọn</p>
+                                    <small>Hoặc Ctrl+V để dán</small>
+                                </div>
+                                <img id="thumbnailPreview" class="preview hidden">
+                                <button type="button" id="removeThumbnailBtn" class="btn-remove hidden">
+                                    <i class="ri-close-circle-fill"></i>
+                                </button>
+                            </div>
+                            <input type="file" id="projectThumbnailFile" class="hidden" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Vật liệu tái chế</h3>
+                        <div class="material-selector">
+                            <select id="materialSelect"></select>
+                            <input type="number" id="materialQty" value="1" min="1">
+                            <button id="btnAddMaterial" type="button">
+                                <i class="ri-add-line"></i> Thêm
+                            </button>
+                        </div>
+                        <div id="selectedMaterialsList" class="materials-list">
+                            <p class="empty-note">Chưa có vật liệu nào</p>
+                        </div>
+                        <div class="form-group">
+                            <label>Vật liệu khác (mỗi dòng 1 loại)</label>
+                            <textarea id="projectMaterialsOther" rows="3"
+                                placeholder="VD: Keo dán&#10;Kéo&#10;Sơn màu"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Các bước thực hiện</h3>
+                        <div id="projectStepsContainer"></div>
+                        <button id="addStepBtn" type="button" class="btn-add-step">
+                            <i class="ri-add-circle-line"></i> Thêm bước mới
+                        </button>
+                    </div>
+
+                    <button class="btn-submit" id="submitProjectBtn">
+                        <i class="ri-send-plane-fill"></i> Đăng dự án
+                    </button>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>

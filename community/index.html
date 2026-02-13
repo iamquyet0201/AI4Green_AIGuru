@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI4Green Community - Cộng đồng xanh</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="step-image-upload.css">
+    <link rel="stylesheet" href="home-button.css">
+
+    <!-- RemixIcon -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Loading System -->
+    <link rel="stylesheet" href="../shared-loading.css" />
+
+    <!-- Google Fonts - Baloo 2 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Glass Header -->
+    <header class="glass-header">
+        <div class="header-inner">
+            <div class="logo">
+                <img src="https://img.icons8.com/fluency/96/leaf.png" alt="AI4Green" class="logo-img">
+                <div class="logo-text-group">
+                    <span class="logo-main-text">AI4Green</span>
+                </div>
+            </div>
+            <div class="header-actions" id="authContainer">
+                <button class="auth-btn" onclick="window.location.href='../login.html'">
+                    <i class="ri-login-box-line"></i> Đăng nhập
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Shell -->
+    <div class="app-shell">
+        <div class="layout-grid">
+            <!-- Left Rail -->
+            <aside class="left-rail">
+                <div class="left-rail-inner">
+                    <!-- User Card -->
+                    <div class="user-stat-card hidden" id="leftUserCard">
+                        <div class="user-card-top">
+                            <img src="https://ui-avatars.com/api/?name=User&background=27ae60&color=fff&size=78"
+                                alt="Avatar" class="user-avatar-lg" id="myAvatar">
+                            <div class="user-card-info">
+                                <div id="myName">Người dùng</div>
+                                <div class="user-sub">Cấp độ <span id="myLevel">1</span></div>
+                            </div>
+                        </div>
+                        <div class="xp-block">
+                            <div class="xp-row">
+                                <span>Điểm kinh nghiệm</span>
+                                <b id="myPoints">0 XP</b>
+                            </div>
+                            <div class="xp-track">
+                                <div id="xpBar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Menu -->
+                    <nav class="nav-menu">
+                        <button class="nav-item active" data-tab="feed" onclick="window.switchTab('feed')">
+                            <i class="ri-home-5-line"></i> Trang chủ
+                        </button>
+                        <button class="nav-item hidden" id="navQuickPost" data-tab="quickPost"
+                            onclick="window.switchTab('quickPost')">
+                            <i class="ri-image-add-line"></i> Đăng bài
+                        </button>
+                        <button class="nav-item hidden" id="navProfile" data-tab="profile"
+                            onclick="window.switchTab('profile')">
+                            <i class="ri-user-line"></i> Trang cá nhân
+                        </button>
+                        <button class="nav-item hidden" id="navCreateProject" data-tab="create"
+                            onclick="window.switchTab('create')">
+                            <i class="ri-add-circle-line"></i> Tạo dự án
+                        </button>
+                        <button class="nav-item" data-tab="explore" onclick="window.switchTab('explore')">
+                            <i class="ri-compass-3-line"></i> Khám phá
+                        </button>
+                        <button class="nav-item" data-tab="notifications" onclick="window.switchTab('notifications')">
+                            <i class="ri-notification-3-line"></i> Thông báo
+                        </button>
+                        <button class="nav-item" data-tab="settings" onclick="window.switchTab('settings')">
+                            <i class="ri-settings-3-line"></i> Cài đặt
+                        </button>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Main Column -->
+            <main class="main-column">
+                <div class="main-inner">
+                    <!-- Feed View -->
+                    <div id="feedView">
+                        <!-- Hero Callout -->
+                        <div class="hero-callout">
+                            <div class="hero-callout-inner">
+                                <div class="hero-callout-icon">
+                                    <i class="ri-leaf-line"></i>
+                                </div>
+                                <div>
+                                    <h2 class="hero-title">Chào mừng đến với AI4Green Community</h2>
+                                    <p class="hero-sub">Nơi chia sẻ ý tưởng sáng tạo và dự án tái chế thân thiện với môi
+                                        trường</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feed Loading -->
+                        <div id="feedLoadingSpinner" style="text-align:center;padding:40px;">
+                            <i class="ri-loader-4-line spin-icon" style="font-size:2rem;color:var(--primary)"></i>
+                            <p style="margin-top:10px;color:var(--text-2)">Đang tải bài viết...</p>
+                        </div>
+
+                        <!-- Feed List -->
+                        <div class="feed-list" id="feedList"></div>
+                    </div>
+
+                    <!-- Profile View -->
+                    <div id="profileView" class="hidden">
+                        <div class="profile-container">
+                            <!-- Profile Cover -->
+                            <div class="profile-cover" id="profileCoverBg"
+                                style="background: linear-gradient(135deg, var(--primary), var(--primary-hover));">
+                                <button class="btn-action" onclick="window.openEditProfile()"
+                                    style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.9)">
+                                    <i class="ri-edit-line"></i> Chỉnh sửa
+                                </button>
+                                <button class="btn-action" onclick="document.getElementById('coverPhotoInput').click()"
+                                    style="position:absolute;top:20px;right:140px;background:rgba(255,255,255,0.9)">
+                                    <i class="ri-image-add-line"></i> Đổi ảnh bìa
+                                </button>
+                                <input type="file" id="coverPhotoInput" accept="image/*" style="display:none"
+                                    onchange="window.uploadCoverPhoto(event)">
+                            </div>
+
+                            <!-- Profile Info -->
+                            <div class="profile-info-section">
+                                <img src="https://ui-avatars.com/api/?name=User&background=27ae60&color=fff&size=120"
+                                    alt="Profile" class="profile-avatar-large" id="profileAvatar">
+                                <h2 class="profile-name" id="profileName">Tên người dùng</h2>
+                                <p class="profile-tagline" id="profileTagline">Yêu thiên nhiên 🌱</p>
+
+                                <!-- Stats -->
+                                <div class="profile-stats-grid">
+                                    <div class="profile-stat-item">
+                                        <div class="profile-stat-number" id="statPosts">0</div>
+                                        <div class="profile-stat-label">Dự án</div>
+                                    </div>
+                                    <div class="profile-stat-item">
+                                        <div class="profile-stat-number" id="statLikes">0</div>
+                                        <div class="profile-stat-label">Lượt thích</div>
+                                    </div>
+                                    <div class="profile-stat-item">
+                                        <div class="profile-stat-number" id="statExecutions">0</div>
+                                        <div class="profile-stat-label">Lượt thực hiện</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- My Posts -->
+                            <div style="padding:var(--s7)">
+                                <h3 style="margin-bottom:var(--s5);font-size:var(--fs-3);font-weight:700">
+                                    <i class="ri-article-line"></i> Dự án của tôi
+                                </h3>
+                                <div id="myPostList"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Post View -->
+                    <div id="quickPostView" class="hidden">
+                        <div class="form-header-card">
+                            <h2><i class="ri-image-add-line"></i> Đăng bài nhanh</h2>
+                            <p>Chia sẻ khoảnh khắc tái chế của bạn với cộng đồng</p>
+                        </div>
+
+                        <div class="quick-post-container">
+                            <!-- Image Upload Section -->
+                            <div class="quick-post-image-section">
+                                <div class="image-upload-area" id="quickPostImageArea"
+                                    onclick="document.getElementById('quickPostImageInput').click()">
+                                    <i class="ri-image-add-line"></i>
+                                    <p>Nhấn để chọn ảnh</p>
+                                    <span class="upload-hint">JPG, PNG hoặc GIF (tối đa 5MB)</span>
+                                </div>
+                                <input type="file" id="quickPostImageInput" accept="image/*" style="display:none"
+                                    onchange="window.previewQuickPostImage(event)">
+                                <img id="quickPostImagePreview" class="hidden"
+                                    style="width:100%;border-radius:var(--radius-2);margin-top:var(--s4)">
+                            </div>
+
+                            <!-- Caption Section -->
+                            <div class="quick-post-caption-section">
+                                <label for="quickPostCaption"><i class="ri-chat-3-line"></i> Mô tả</label>
+                                <textarea id="quickPostCaption" class="post-input"
+                                    placeholder="Chia sẻ suy nghĩ của bạn về hành động tái chế này..."
+                                    rows="4"></textarea>
+
+                                <!-- Optional Tags -->
+                                <div class="quick-post-tags">
+                                    <label><i class="ri-price-tag-3-line"></i> Thẻ (tùy chọn)</label>
+                                    <div class="tag-buttons">
+                                        <button type="button" class="tag-btn"
+                                            onclick="window.toggleQuickTag(this, 'Tái chế')">
+                                            <i class="ri-recycle-line"></i> Tái chế
+                                        </button>
+                                        <button type="button" class="tag-btn"
+                                            onclick="window.toggleQuickTag(this, 'DIY')">
+                                            <i class="ri-tools-line"></i> DIY
+                                        </button>
+                                        <button type="button" class="tag-btn"
+                                            onclick="window.toggleQuickTag(this, 'Sáng tạo')">
+                                            <i class="ri-lightbulb-line"></i> Sáng tạo
+                                        </button>
+                                        <button type="button" class="tag-btn"
+                                            onclick="window.toggleQuickTag(this, 'Xanh')">
+                                            <i class="ri-leaf-line"></i> Xanh
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="quick-post-actions">
+                                    <button class="btn-action" onclick="window.switchTab('feed')" style="flex:1">
+                                        <i class="ri-close-line"></i> Hủy
+                                    </button>
+                                    <button class="auth-btn" onclick="window.submitQuickPost()" style="flex:2">
+                                        <i class="ri-send-plane-fill"></i> Đăng bài
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Create Project View -->
+                    <div id="createProjectView" class="hidden">
+                        <!-- Form Header -->
+                        <div class="form-header-card">
+                            <h2><i class="ri-lightbulb-line"></i> Tạo dự án mới</h2>
+                            <p>Chia sẻ ý tưởng tái chế sáng tạo của bạn với cộng đồng</p>
+                        </div>
+
+                        <!-- Basic Info Section -->
+                        <div class="form-section">
+                            <h3><i class="ri-information-line"></i> Thông tin cơ bản</h3>
+
+                            <div class="input-group">
+                                <label for="projectName">Tên dự án *</label>
+                                <input type="text" id="projectName" class="post-input"
+                                    placeholder="VD: Chậu cây từ chai nhựa">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="projectDescription">Mô tả ngắn *</label>
+                                <textarea id="projectDescription" class="post-input"
+                                    placeholder="Mô tả ngắn gọn về dự án của bạn..."></textarea>
+                            </div>
+
+                            <div class="grid-2-col">
+                                <div class="input-group">
+                                    <label for="projectDifficulty">Độ khó</label>
+                                    <select id="projectDifficulty" class="post-input">
+                                        <option value="Dễ">Dễ</option>
+                                        <option value="Trung bình">Trung bình</option>
+                                        <option value="Khó">Khó</option>
+                                    </select>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="projectTime">Thời gian (phút)</label>
+                                    <input type="number" id="projectTime" class="post-input" value="30" min="5">
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="projectField">Lĩnh vực</label>
+                                <select id="projectField" class="post-input">
+                                    <option value="Sáng tạo">Sáng tạo</option>
+                                    <option value="Trang trí">Trang trí</option>
+                                    <option value="Vườn trồng">Vườn trồng</option>
+                                    <option value="Đồ dùng">Đồ dùng</option>
+                                    <option value="Khác">Khác</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="projectThumbnailFile">Ảnh bìa dự án *</label>
+
+                                <!-- Enhanced Upload Area with Drag & Drop + Paste -->
+                                <div id="thumbnailDropZone" class="thumbnail-drop-zone">
+                                    <div class="thumbnail-drop-content">
+                                        <i class="ri-image-add-line"></i>
+                                        <p class="drop-main-text">Kéo thả ảnh vào đây</p>
+                                        <p class="drop-sub-text">hoặc <span class="drop-link">nhấn để chọn</span></p>
+                                        <p class="drop-hint-text">
+                                            <i class="ri-information-line"></i>
+                                            Bạn cũng có thể <strong>Ctrl+V</strong> để dán ảnh từ clipboard
+                                        </p>
+                                    </div>
+                                    <img id="thumbnailPreview" class="thumbnail-preview hidden" alt="Preview">
+                                    <button type="button" id="removeThumbnailBtn" class="remove-thumbnail-btn hidden">
+                                        <i class="ri-close-circle-fill"></i>
+                                    </button>
+                                </div>
+
+                                <input type="file" id="projectThumbnailFile" class="hidden" accept="image/*">
+                            </div>
+                        </div>
+
+                        <!-- Materials Section -->
+                        <div class="form-section">
+                            <h3><i class="ri-recycle-line"></i> Vật liệu tái chế</h3>
+
+                            <div class="material-control-box">
+                                <select id="materialSelect" class="post-input"></select>
+                                <input type="number" id="materialQty" class="post-input" value="1" min="1">
+                                <button class="btn-add-mat" id="btnAddMaterial">
+                                    <i class="ri-add-line"></i> Thêm
+                                </button>
+                            </div>
+
+                            <div class="selected-materials-container">
+                                <div id="selectedMaterialsList">
+                                    <p class="empty-note">Chưa có vật liệu nào được chọn.</p>
+                                </div>
+                            </div>
+
+                            <div class="input-group" style="margin-top:var(--s6)">
+                                <label for="projectMaterialsOther">Vật liệu khác (mỗi dòng 1 loại)</label>
+                                <textarea id="projectMaterialsOther" class="post-input"
+                                    placeholder="VD: Keo dán&#10;Kéo&#10;Sơn màu"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Steps Section -->
+                        <div class="form-section">
+                            <h3><i class="ri-list-check"></i> Các bước thực hiện</h3>
+                            <div id="projectStepsContainer"></div>
+                            <button id="addStepBtn" type="button">
+                                <i class="ri-add-circle-line"></i> Thêm bước mới
+                            </button>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button class="auth-btn btn-large" id="submitProjectBtn">
+                            <i class="ri-send-plane-fill"></i> Đăng dự án
+                        </button>
+                    </div>
+
+                    <!-- Explore View -->
+                    <div id="exploreView" class="hidden">
+                        <div class="hero-callout">
+                            <div class="hero-callout-inner">
+                                <div class="hero-callout-icon">
+                                    <i class="ri-compass-3-line"></i>
+                                </div>
+                                <div>
+                                    <h2 class="hero-title">Khám phá dự án</h2>
+                                    <p class="hero-sub">Tìm kiếm và khám phá các dự án tái chế sáng tạo từ cộng đồng</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filter Tags -->
+                        <div class="filter-tags">
+                            <button class="filter-tag active" onclick="window.filterExplore('all')">
+                                <i class="ri-apps-line"></i> Tất cả
+                            </button>
+                            <button class="filter-tag" onclick="window.filterExplore('easy')">
+                                <i class="ri-star-line"></i> Dễ
+                            </button>
+                            <button class="filter-tag" onclick="window.filterExplore('medium')">
+                                <i class="ri-star-half-line"></i> Trung bình
+                            </button>
+                            <button class="filter-tag" onclick="window.filterExplore('hard')">
+                                <i class="ri-star-fill"></i> Khó
+                            </button>
+                            <button class="filter-tag" onclick="window.filterExplore('trending')">
+                                <i class="ri-fire-line"></i> Thịnh hành
+                            </button>
+                            <!-- Tag Filters for Quick Posts -->
+                            <button class="filter-tag" onclick="window.filterExplore('tag_recycle')">
+                                <i class="ri-recycle-line"></i> Tái chế
+                            </button>
+                            <button class="filter-tag" onclick="window.filterExplore('tag_diy')">
+                                <i class="ri-tools-line"></i> DIY
+                            </button>
+                            <button class="filter-tag" onclick="window.filterExplore('tag_creative')">
+                                <i class="ri-lightbulb-line"></i> Sáng tạo
+                            </button>
+                            <button class="filter-tag" onclick="window.filterExplore('tag_green')">
+                                <i class="ri-leaf-line"></i> Xanh
+                            </button>
+                        </div>
+
+                        <!-- Explore Feed -->
+                        <div class="feed-list" id="exploreList"></div>
+                    </div>
+
+                    <!-- Notifications View -->
+                    <div id="notificationsView" class="hidden">
+                        <div class="hero-callout">
+                            <div class="hero-callout-inner">
+                                <div class="hero-callout-icon">
+                                    <i class="ri-notification-3-line"></i>
+                                </div>
+                                <div>
+                                    <h2 class="hero-title">Thông báo</h2>
+                                    <p class="hero-sub">Cập nhật mới nhất về hoạt động của bạn</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notifications List -->
+                        <div id="notificationsList">
+                            <div class="notification-item unread">
+                                <div class="notification-icon" style="background:rgba(39,174,96,0.1)">
+                                    <i class="ri-heart-3-fill" style="color:var(--primary)"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <p><strong>Chào mừng đến với AI4Green!</strong></p>
+                                    <p class="notification-text">Bắt đầu chia sẻ dự án tái chế của bạn ngay hôm nay</p>
+                                    <span class="notification-time">Vừa xong</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings View -->
+                    <div id="settingsView" class="hidden">
+                        <div class="hero-callout">
+                            <div class="hero-callout-inner">
+                                <div class="hero-callout-icon">
+                                    <i class="ri-settings-3-line"></i>
+                                </div>
+                                <div>
+                                    <h2 class="hero-title">Cài đặt</h2>
+                                    <p class="hero-sub">Quản lý tài khoản và tùy chỉnh trải nghiệm của bạn</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Settings Sections -->
+                        <div class="settings-container">
+                            <div class="settings-section">
+                                <h3><i class="ri-user-settings-line"></i> Tài khoản</h3>
+                                <div class="settings-item">
+                                    <div class="settings-item-info">
+                                        <strong>Chỉnh sửa hồ sơ</strong>
+                                        <p>Cập nhật thông tin cá nhân của bạn</p>
+                                    </div>
+                                    <button class="btn-action" onclick="window.openEditProfile()">
+                                        <i class="ri-edit-line"></i> Chỉnh sửa
+                                    </button>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-item-info">
+                                        <strong>Email</strong>
+                                        <p id="settingsEmail">Loading...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-section">
+                                <h3><i class="ri-notification-badge-line"></i> Thông báo</h3>
+                                <div class="settings-item">
+                                    <div class="settings-item-info">
+                                        <strong>Thông báo email</strong>
+                                        <p>Nhận email khi có hoạt động mới</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-item-info">
+                                        <strong>Thông báo đẩy</strong>
+                                        <p>Nhận thông báo trên trình duyệt</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="settings-section">
+                                <h3><i class="ri-shield-check-line"></i> Quyền riêng tư</h3>
+                                <div class="settings-item">
+                                    <div class="settings-item-info">
+                                        <strong>Hồ sơ công khai</strong>
+                                        <p>Cho phép mọi người xem hồ sơ của bạn</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="settings-section">
+                                <h3><i class="ri-logout-box-line"></i> Tài khoản</h3>
+                                <button class="btn-action" onclick="window.signOut()"
+                                    style="width:100%;justify-content:center;color:#e74c3c">
+                                    <i class="ri-logout-box-line"></i> Đăng xuất
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Rail -->
+            <aside class="right-rail">
+                <div class="right-rail-inner">
+                    <!-- Leaderboard Widget -->
+                    <div class="widget-card">
+                        <div class="widget-title">
+                            <i class="ri-trophy-line"></i> Bảng xếp hạng
+                        </div>
+                        <div id="leaderboardList"></div>
+                    </div>
+
+                    <!-- Tips Widget -->
+                    <div class="widget-card">
+                        <div class="widget-title">
+                            <i class="ri-lightbulb-flash-line"></i> Mẹo hữu ích
+                        </div>
+                        <div class="tip-card-content">
+                            <div class="tip-item">
+                                <div class="tip-icon">
+                                    <i class="ri-recycle-line"></i>
+                                </div>
+                                <p class="tip-text">Rửa sạch và phân loại vật liệu trước khi tái chế để đạt hiệu quả tốt
+                                    nhất!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Guide Overlay Modal -->
+    <div id="guideOverlay" class="hidden"
+        style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;overflow-y:auto;padding:40px 20px">
+        <div
+            style="max-width:900px;margin:0 auto;background:white;border-radius:var(--radius-2);overflow:hidden;box-shadow:var(--shadow-2)">
+            <button onclick="window.closeGuide()"
+                style="position:absolute;top:60px;right:40px;width:50px;height:50px;border-radius:50%;background:white;border:none;cursor:pointer;box-shadow:var(--shadow);z-index:10000">
+                <i class="ri-close-line" style="font-size:1.5rem"></i>
+            </button>
+
+            <img id="g_heroImage" src="" style="width:100%;height:400px;object-fit:cover">
+
+            <div style="padding:var(--s8)">
+                <h1 id="g_title" style="font-size:var(--fs-5);font-weight:800;margin-bottom:var(--s4)"></h1>
+                <p id="g_desc" style="color:var(--text-2);line-height:var(--lh-3);margin-bottom:var(--s6)"></p>
+
+                <div style="display:flex;gap:var(--s5);margin-bottom:var(--s7);flex-wrap:wrap">
+                    <div style="display:flex;align-items:center;gap:var(--s2)">
+                        <i class="ri-time-line" style="color:var(--primary)"></i>
+                        <span id="g_time"></span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:var(--s2)">
+                        <i class="ri-bar-chart-line" style="color:var(--primary)"></i>
+                        <span id="g_difficulty"></span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:var(--s2)">
+                        <i class="ri-folder-line" style="color:var(--primary)"></i>
+                        <span id="g_field"></span>
+                    </div>
+                </div>
+
+                <h3 style="font-size:var(--fs-3);font-weight:700;margin-bottom:var(--s4)">
+                    <i class="ri-shopping-bag-line"></i> Vật liệu cần thiết
+                </h3>
+                <ul id="g_materialList" style="margin-bottom:var(--s7);padding-left:var(--s6);line-height:var(--lh-3)">
+                </ul>
+
+                <h3 style="font-size:var(--fs-3);font-weight:700;margin-bottom:var(--s5)">
+                    <i class="ri-footprint-line"></i> Các bước thực hiện
+                </h3>
+                <div id="g_stepsContainer"></div>
+
+                <button class="auth-btn btn-large" id="g_actionBtn" style="margin-top:var(--s7)">
+                    <i class="ri-checkbox-circle-line"></i> Đã hoàn thành (+20 XP)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="hidden"
+        style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+        <div
+            style="background:white;padding:var(--s8);border-radius:var(--radius-2);max-width:500px;width:100%;box-shadow:var(--shadow-2)">
+            <h2 style="margin-bottom:var(--s6);font-size:var(--fs-4);font-weight:700">Chỉnh sửa hồ sơ</h2>
+
+            <div class="input-group">
+                <label>Tên hiển thị</label>
+                <input type="text" id="editName" class="post-input">
+            </div>
+
+            <div class="input-group">
+                <label>Giới thiệu</label>
+                <input type="text" id="editTagline" class="post-input" placeholder="VD: Yêu thiên nhiên 🌱">
+            </div>
+
+            <div style="display:flex;gap:var(--s4);margin-top:var(--s6)">
+                <button class="auth-btn" onclick="window.saveProfile()" style="flex:1">
+                    <i class="ri-save-line"></i> Lưu
+                </button>
+                <button class="btn-cancel" onclick="window.closeEditModal()" style="flex:1">
+                    Hủy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <button class="mnav-btn active" onclick="window.switchTab('feed')" data-tab="feed">
+            <i class="ri-home-5-fill"></i>
+            <span>Trang chủ</span>
+        </button>
+        <button class="mnav-btn" onclick="window.toggleMobileSidebar('left')" id="mobileLeftBtn">
+            <i class="ri-menu-line"></i>
+            <span>Menu</span>
+        </button>
+        <button class="mnav-btn hidden" id="mobileQuickPostBtn" onclick="window.switchTab('quickPost')"
+            data-tab="quickPost">
+            <i class="ri-image-add-fill"></i>
+            <span>Đăng bài</span>
+        </button>
+        <button class="mnav-btn" onclick="window.toggleMobileSidebar('right')" id="mobileRightBtn">
+            <i class="ri-trophy-line"></i>
+            <span>Xếp hạng</span>
+        </button>
+        <button class="mnav-btn hidden" id="mobileProfileBtn" onclick="window.switchTab('profile')" data-tab="profile">
+            <i class="ri-user-fill"></i>
+            <span>Cá nhân</span>
+        </button>
+    </nav>
+
+    <!-- Mobile Sidebar Overlays -->
+    <div class="mobile-sidebar-overlay hidden" id="mobileSidebarOverlay" onclick="window.closeMobileSidebars()"></div>
+
+    <!-- Mobile Left Sidebar -->
+    <div class="mobile-sidebar mobile-sidebar-left hidden" id="mobileLeftSidebar">
+        <div class="mobile-sidebar-header">
+            <h3><i class="ri-menu-line"></i> Menu</h3>
+            <button class="mobile-sidebar-close" onclick="window.closeMobileSidebars()">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+        <div class="mobile-sidebar-content">
+            <!-- User Card will be injected here -->
+            <div id="mobileUserCard"></div>
+
+            <!-- Navigation -->
+            <div class="mobile-nav-menu">
+                <button class="nav-item active" onclick="window.switchTab('feed'); window.closeMobileSidebars();">
+                    <i class="ri-home-5-line"></i> Trang chủ
+                </button>
+                <button class="nav-item hidden" id="mobileNavQuickPost"
+                    onclick="window.switchTab('quickPost'); window.closeMobileSidebars();">
+                    <i class="ri-image-add-line"></i> Đăng bài
+                </button>
+                <button class="nav-item hidden" id="mobileNavProfile"
+                    onclick="window.switchTab('profile'); window.closeMobileSidebars();">
+                    <i class="ri-user-line"></i> Trang cá nhân
+                </button>
+                <button class="nav-item hidden" id="mobileNavCreate"
+                    onclick="window.switchTab('create'); window.closeMobileSidebars();">
+                    <i class="ri-add-circle-line"></i> Tạo dự án
+                </button>
+                <button class="nav-item" onclick="window.switchTab('explore'); window.closeMobileSidebars();">
+                    <i class="ri-compass-3-line"></i> Khám phá
+                </button>
+                <button class="nav-item" onclick="window.switchTab('notifications'); window.closeMobileSidebars();">
+                    <i class="ri-notification-3-line"></i> Thông báo
+                </button>
+                <button class="nav-item" onclick="window.switchTab('settings'); window.closeMobileSidebars();">
+                    <i class="ri-settings-3-line"></i> Cài đặt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Right Sidebar -->
+    <div class="mobile-sidebar mobile-sidebar-right hidden" id="mobileRightSidebar">
+        <div class="mobile-sidebar-header">
+            <h3><i class="ri-trophy-line"></i> Bảng xếp hạng & Mẹo</h3>
+            <button class="mobile-sidebar-close" onclick="window.closeMobileSidebars()">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+        <div class="mobile-sidebar-content">
+            <!-- Leaderboard -->
+            <div class="widget-card" style="margin-bottom:var(--s6)">
+                <div class="widget-title">
+                    <i class="ri-trophy-line"></i> Bảng xếp hạng
+                </div>
+                <div id="mobileLeaderboardList"></div>
+            </div>
+
+            <!-- Tips -->
+            <div class="widget-card">
+                <div class="widget-title">
+                    <i class="ri-lightbulb-flash-line"></i> Mẹo hữu ích
+                </div>
+                <div class="tip-card-content">
+                    <div class="tip-item">
+                        <div class="tip-icon">
+                            <i class="ri-recycle-line"></i>
+                        </div>
+                        <p class="tip-text">Rửa sạch và phân loại vật liệu trước khi tái chế để đạt hiệu quả tốt nhất!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Button -->
+    <a href="../index.html" class="home-btn-community">
+        <i class="ri-home-5-fill"></i>
+        <span>Về Trang Chủ</span>
+    </a>
+
+    <!-- Scripts -->
+    <script src="../shared-loading.js" data-auto-page-load></script>
+    <script type="module" src="scripts.js"></script>
+    <!-- Cloudflare Pages Analytics -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js'
+        data-cf-beacon='{"token": "afb7f1b9d23b4552907161f165b48069"}'></script><!-- Cloudflare Pages Analytics -->
+</body>
+
+</html>

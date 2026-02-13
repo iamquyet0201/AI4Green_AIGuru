@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 4 Green - Trợ Lý Soạn Giáo Án Thông Minh</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="project-styles.css">
+    <link rel="stylesheet" href="home-button.css">
+    <link rel="stylesheet" href="sidebar-fix.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Loading System -->
+    <link rel="stylesheet" href="../shared-loading.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script>
+
+    <!-- MathJax for Math Formulas -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+
+    <!-- Auth Guard Script -->
+    <script>
+        const firebaseConfigGuard = {
+            apiKey: "AIzaSyChybYZOq1UPBexD0JCCWLCqN6Gt2iOabQ",
+            authDomain: "ai4green-final.firebaseapp.com",
+            projectId: "ai4green-final",
+            storageBucket: "ai4green-final.firebasestorage.app",
+            messagingSenderId: "408859376522",
+            appId: "1:408859376522:web:6c354652d0178cd99ae673",
+            measurementId: "G-6YDH51335W"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfigGuard);
+
+        firebase.auth().onAuthStateChanged((user) => {
+            if (!user) {
+                sessionStorage.setItem('redirectAfterLogin', window.location.href);
+                window.location.href = "../login.html";
+            }
+        });
+    </script>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="https://i.postimg.cc/rs7CYX2g/7.png" alt="Grennie Mascot"
+                    style="width: 50px; height: 50px; border-radius: 50%; margin-right: 12px; object-fit: cover; border: 3px solid #10b981;">
+                <div class="logo-text">
+                    <h1>AI 4 Green</h1>
+                    <span class="subtitle">Trợ Lý Giáo Viên Thông Minh</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div id="userInfo" class="user-info" style="display: none;">
+                    <img id="userAvatar" src="" alt="Avatar" class="user-avatar">
+                    <span id="userName" class="user-name">User</span>
+                    <button id="logoutBtn" class="btn-icon" title="Đăng xuất">
+                        <i class="ri-logout-box-r-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+
+        <!-- Progress Sidebar -->
+        <aside class="progress-sidebar">
+            <div class="progress-header">
+                <h3>Quy Trình Soạn Bài</h3>
+                <p class="progress-subtitle">3 bước đơn giản</p>
+            </div>
+
+            <div class="steps-list">
+                <div class="step-item active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-info">
+                        <h4>Thông Tin Cơ Bản</h4>
+                        <p>Khối lớp, môn học</p>
+                    </div>
+                    <i class="ri-check-line step-check"></i>
+                </div>
+
+                <div class="step-item" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-info">
+                        <h4>Vật Liệu & Dụng Cụ</h4>
+                        <p>AI nhận diện</p>
+                    </div>
+                    <i class="ri-check-line step-check"></i>
+                </div>
+
+                <div class="step-item" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-info">
+                        <h4>Tạo Giáo Án</h4>
+                        <p>AI soạn bài</p>
+                    </div>
+                    <i class="ri-check-line step-check"></i>
+                </div>
+            </div>
+
+            <div class="optional-features">
+                <h4>Tính Năng Thêm</h4>
+                <button class="feature-btn" onclick="goToWorksheet()">
+                    <i class="ri-file-list-3-line"></i>
+                    <span>Tạo Phiếu BT</span>
+                </button>
+                <button class="feature-btn" onclick="goToGrading()">
+                    <i class="ri-check-double-line"></i>
+                    <span>Chấm Bài AI</span>
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="btn-library" id="openLibraryBtn">
+                    <i class="ri-folder-open-line"></i>
+                    <span>Thư Viện Của Tôi</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-workspace">
+
+            <!-- Step 1: Basic Info -->
+            <div class="step-content active" id="step-1">
+                <div class="step-header">
+                    <div class="step-badge">Bước 1/3</div>
+                    <h2>Thông Tin Cơ Bản</h2>
+                    <p>Hãy cho tôi biết bạn muốn soạn bài cho lớp nào nhé!</p>
+                </div>
+
+                <div class="form-container">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="grade">
+                                <i class="ri-graduation-cap-line"></i>
+                                Khối lớp
+                            </label>
+                            <select id="grade" class="form-input">
+                                <option value="THCS">THCS (TT 5512)</option>
+                                <option value="THPT">THPT (TT 5512)</option>
+                                <option value="TieuHoc">Tiểu học (TT 2345)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duration">
+                                <i class="ri-time-line"></i>
+                                Thời lượng (phút)
+                            </label>
+                            <input type="number" id="duration" class="form-input" value="45" min="15" max="120">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectName">
+                            <i class="ri-file-text-line"></i>
+                            Tên Dự Án Bài Học
+                        </label>
+                        <input type="text" id="projectName" class="form-input"
+                            placeholder="VD: Khoa học 6 - Tái chế rác thải">
+                        <small style="color: #6b7280; font-size: 13px; margin-top: 4px; display: block;">
+                            <i class="ri-information-line"></i> Tên này sẽ giúp bạn dễ tìm kiếm trong thư viện
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject">
+                            <i class="ri-book-line"></i>
+                            Môn học
+                        </label>
+                        <input type="text" id="subject" class="form-input"
+                            placeholder="Ví dụ: Khoa học tự nhiên 6, Toán 7...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="objectives">
+                            <i class="ri-target-line"></i>
+                            Mục tiêu bài học (Tùy chọn)
+                        </label>
+                        <textarea id="objectives" class="form-textarea" rows="4"
+                            placeholder="Học sinh cần đạt được những gì sau bài học này?"></textarea>
+                    </div>
+                </div>
+
+                <div class="step-actions">
+                    <button class="btn btn-primary" onclick="nextStep(2)">
+                        Tiếp Theo
+                        <i class="ri-arrow-right-line"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Materials Detection -->
+            <div class="step-content" id="step-2">
+                <div class="step-header">
+                    <div class="step-badge">Bước 2/3</div>
+                    <h2>Vật Liệu & Dụng Cụ</h2>
+                    <p>Tải ảnh lên để AI nhận diện tự động hoặc nhập tay danh sách vật liệu</p>
+                </div>
+
+                <div class="upload-section">
+                    <div class="upload-card" id="uploadCard">
+                        <i class="ri-camera-lens-line upload-icon"></i>
+                        <h3>Nhận Diện Bằng AI</h3>
+                        <p>Chụp hoặc tải ảnh vật liệu lên</p>
+                        <button class="btn btn-secondary" id="yoloBtn">
+                            <i class="ri-upload-cloud-2-line"></i>
+                            Chọn Ảnh
+                        </button>
+                        <input type="file" id="hiddenYoloInput" hidden accept="image/*">
+                    </div>
+
+                    <div class="divider-or">
+                        <span>HOẶC</span>
+                    </div>
+
+                    <div class="manual-input-card">
+                        <i class="ri-edit-line"></i>
+                        <h3>Nhập Tay</h3>
+                        <textarea id="materials" class="form-textarea" rows="5"
+                            placeholder="Ví dụ: Chai nhựa, bìa carton, kéo, keo dán..."></textarea>
+                    </div>
+                </div>
+
+                <div class="status-message" id="statusStep2"></div>
+
+                <div class="step-actions">
+                    <button class="btn btn-outline" onclick="prevStep(1)">
+                        <i class="ri-arrow-left-line"></i>
+                        Quay Lại
+                    </button>
+                    <button class="btn btn-primary" onclick="nextStep(3)">
+                        Tiếp Theo
+                        <i class="ri-arrow-right-line"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Generate Lesson -->
+            <div class="step-content" id="step-3">
+                <div class="step-header">
+                    <div class="step-badge">Bước 3/3</div>
+                    <h2>Tạo Giáo Án</h2>
+                    <p>AI sẽ soạn giáo án chi tiết dựa trên thông tin bạn cung cấp</p>
+                </div>
+
+                <div class="action-card">
+                    <div class="card-icon">
+                        <i class="ri-magic-line"></i>
+                    </div>
+                    <h3>Sẵn Sàng Tạo Giáo Án</h3>
+                    <p>Nhấn nút bên dưới để AI bắt đầu soạn bài cho bạn</p>
+                    <button class="btn btn-primary btn-large" id="generateLessonBtn">
+                        <i class="ri-sparkle-line"></i>
+                        Tạo Giáo Án Ngay
+                    </button>
+                </div>
+
+                <div class="status-message" id="statusStep3"></div>
+
+                <!-- Preview Area -->
+                <div class="preview-container" id="lessonPreview" style="display: none;">
+                    <div class="preview-header">
+                        <h3 id="lessonTitle">Giáo Án</h3>
+                        <div class="preview-actions">
+                            <button class="btn-icon" id="editLessonBtn" title="Chỉnh sửa">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                            <button class="btn-icon" id="exportPdfBtn" title="Xuất PDF">
+                                <i class="ri-file-pdf-line"></i>
+                            </button>
+                            <button class="btn-icon" id="exportDocxBtn" title="Xuất Word">
+                                <i class="ri-file-word-line"></i>
+                            </button>
+                            <button class="btn-icon btn-save" id="saveLessonBtn" title="Lưu vào thư viện"
+                                style="display: none;">
+                                <i class="ri-save-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="preview-body" id="lessonContent" contenteditable="false"></div>
+                </div>
+
+                <div class="completion-actions" id="completionActions" style="display: none;">
+                    <h3>🎉 Hoàn Thành!</h3>
+                    <p>Giáo án đã sẵn sàng. Bạn có thể:</p>
+                    <div class="action-grid">
+                        <button class="action-box" onclick="resetWorkflow()">
+                            <i class="ri-refresh-line"></i>
+                            <span>Tạo Bài Mới</span>
+                        </button>
+                        <button class="action-box" onclick="goToWorksheet()">
+                            <i class="ri-file-list-3-line"></i>
+                            <span>Tạo Phiếu BT</span>
+                        </button>
+                        <button class="action-box" onclick="goToGrading()">
+                            <i class="ri-check-double-line"></i>
+                            <span>Chấm Bài AI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Always visible back button -->
+                <div class="step-actions">
+                    <button class="btn btn-outline" onclick="prevStep(2)">
+                        <i class="ri-arrow-left-line"></i>
+                        Quay Lại
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Create Worksheet (Optional) -->
+            <div class="step-content" id="step-4">
+                <div class="step-header">
+                    <div class="step-badge">Tính Năng Thêm</div>
+                    <h2>Tạo Phiếu Bài Tập</h2>
+                    <p>Tạo phiếu thực hành hoặc đánh giá cho học sinh</p>
+                </div>
+
+                <div class="worksheet-config">
+                    <div class="form-group">
+                        <label for="wsType">
+                            <i class="ri-file-list-3-line"></i>
+                            Loại phiếu
+                        </label>
+                        <select id="wsType" class="form-input">
+                            <option value="individual">Phiếu Cá Nhân (Đánh giá năng lực)</option>
+                            <option value="group">Phiếu Nhóm (Thực hành/Dự án)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wsFocus">
+                            <i class="ri-focus-line"></i>
+                            Yêu cầu đặc biệt (Tùy chọn)
+                        </label>
+                        <textarea id="wsFocus" class="form-textarea" rows="3"
+                            placeholder="Ví dụ: Tập trung vào vẽ sơ đồ, quan sát hiện tượng..."></textarea>
+                    </div>
+
+                    <button class="btn btn-primary btn-large" id="generateWorksheetBtn">
+                        <i class="ri-file-add-line"></i>
+                        Tạo Phiếu Bài Tập
+                    </button>
+                </div>
+
+                <div class="status-message" id="statusWorksheet"></div>
+
+                <!-- Worksheet Preview -->
+                <div class="preview-container" id="worksheetPreview" style="display: none;">
+                    <div class="preview-header">
+                        <h3>Phiếu Bài Tập</h3>
+                        <div class="preview-actions">
+                            <button class="btn-icon" id="editWorksheetBtn" title="Chỉnh sửa">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="preview-body" id="worksheetContent" contenteditable="false"></div>
+                </div>
+
+                <div class="step-actions">
+                    <button class="btn btn-outline" onclick="backToLesson()">
+                        <i class="ri-arrow-left-line"></i>
+                        Quay Về Giáo Án
+                    </button>
+                    <button class="btn btn-success" onclick="goToGrading()">
+                        Chấm Bài AI
+                        <i class="ri-arrow-right-line"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 5: AI Grading (Optional) -->
+            <div class="step-content" id="step-5">
+                <div class="step-header">
+                    <div class="step-badge">Tính Năng Thêm</div>
+                    <h2>Chấm Bài Bằng AI</h2>
+                    <p>Tải ảnh bài làm của học sinh lên để AI chấm điểm tự động</p>
+                </div>
+
+                <div class="grading-section">
+                    <div class="form-group">
+                        <label for="studentName">
+                            <i class="ri-user-line"></i>
+                            Tên học sinh (Tùy chọn)
+                        </label>
+                        <input type="text" id="studentName" class="form-input" placeholder="VD: Nguyễn Văn A">
+                    </div>
+
+                    <div class="upload-zone" id="uploadGradingZone">
+                        <i class="ri-image-add-line"></i>
+                        <h3>Tải Ảnh Bài Làm</h3>
+                        <p>Click để chọn ảnh hoặc kéo thả vào đây</p>
+                        <input type="file" id="assessmentInput" hidden accept="image/*">
+                    </div>
+
+                    <img id="studentWorkPreview" class="work-preview" style="display: none;">
+
+                    <button class="btn btn-primary btn-large" id="gradeBtn" disabled>
+                        <i class="ri-check-double-line"></i>
+                        Chấm Điểm Ngay
+                    </button>
+                </div>
+
+                <div class="status-message" id="statusGrading"></div>
+
+                <!-- Grading Result -->
+                <div class="result-container" id="gradingResult" style="display: none;">
+                    <div class="result-header">
+                        <i class="ri-medal-line"></i>
+                        <h3>Kết Quả Đánh Giá</h3>
+                    </div>
+                    <div class="result-body" id="gradingContent"></div>
+                </div>
+
+                <div class="step-actions">
+                    <button class="btn btn-outline" onclick="backToLesson()">
+                        <i class="ri-arrow-left-line"></i>
+                        Quay Về Giáo Án
+                    </button>
+                    <button class="btn btn-success" onclick="resetWorkflow()">
+                        <i class="ri-refresh-line"></i>
+                        Bắt Đầu Bài Mới
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Library Modal -->
+    <div class="modal" id="libraryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <i class="ri-folder-open-line"></i>
+                    Thư Viện Giáo Án
+                </h2>
+                <button class="btn-close" id="closeLibraryBtn">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="searchLessons">
+                        <i class="ri-search-line"></i>
+                        Tìm kiếm giáo án
+                    </label>
+                    <input type="text" id="searchLessons" class="form-input"
+                        placeholder="Tìm theo tên bài, môn học, hoặc khối lớp...">
+                </div>
+                <div id="historyList" class="history-grid">
+                    <p class="empty-state">
+                        <i class="ri-inbox-line"></i>
+                        Chưa có giáo án nào được lưu
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="ri-check-line"></i>
+        <span id="toastMessage">Thông báo</span>
+    </div>
+
+    <!-- Home Button -->
+    <a href="../index.html" class="home-btn-lesson">
+        <i class="ri-home-5-fill"></i>
+        <span>Về Trang Chủ</span>
+    </a>
+
+    <script src="../shared-loading.js" data-auto-page-load></script>
+    <script src="project-manager.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

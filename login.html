@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Đăng nhập - AI for Green</title>
+
+    <!-- Loading System -->
+    <link rel="stylesheet" href="shared-loading.css" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        /* CSS RIÊNG CHO TRANG LOGIN */
+        :root {
+            --primary: #10b981;
+            --primary-light: #6ee7b7;
+            --accent: #38bdf8;
+            --text-dark: #134e4a;
+            --white-glass: rgba(255, 255, 255, 0.75);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Baloo 2', cursive;
+        }
+
+        body {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0fdf4;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background Blobs */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            opacity: 0.8;
+            animation: float 8s infinite ease-in-out alternate;
+        }
+
+        .blob-1 {
+            top: -10%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(to right, var(--primary-light), var(--primary));
+        }
+
+        .blob-2 {
+            bottom: -10%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(to left, var(--accent), #a5f3fc);
+            animation-delay: -2s;
+        }
+
+        .blob-3 {
+            bottom: 20%;
+            left: 20%;
+            width: 150px;
+            height: 150px;
+            background: #fde047;
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(20px, 40px) scale(1.1);
+            }
+        }
+
+        /* Card */
+        .card-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .glass-card {
+            background: var(--white-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 40px;
+            width: 100%;
+            max-width: 420px;
+            padding: 60px 30px 40px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Mascot */
+        .logo-wrapper {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 10px;
+            position: relative;
+            border-radius: 50%;
+            background: white;
+            padding: 5px;
+            border: 6px solid white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .logo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.8rem;
+            color: var(--text-dark);
+            line-height: 1.1;
+            margin-bottom: 5px;
+            margin-top: 15px;
+        }
+
+        p.subtitle {
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: #57a398;
+            margin-bottom: 40px;
+        }
+
+        /* Google Button */
+        .google-btn-fresh {
+            width: 100%;
+            background: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 15px rgba(16, 185, 129, 0.1);
+        }
+
+        .google-btn-fresh span {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #374151;
+        }
+
+        .google-btn-fresh:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .footer-text {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #88b6b0;
+            font-weight: 500;
+        }
+
+        @media (max-width: 480px) {
+            .logo-wrapper {
+                width: 130px;
+                height: 130px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .glass-card {
+                padding: 40px 20px 30px;
+            }
+
+            .blob {
+                filter: blur(40px);
+                opacity: 0.6;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div id="toast-container"></div>
+
+    <div class="card-container">
+        <div class="glass-card">
+            <div class="logo-wrapper">
+                <img src="https://i.postimg.cc/rs7CYX2g/7.png" alt="Mascot AI4Green">
+            </div>
+
+            <h1>AI for Green</h1>
+            <p class="subtitle">Cùng kiến tạo không gian xanh</p>
+
+            <button class="google-btn-fresh" id="googleLoginBtn">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="26" height="26"
+                    alt="Google">
+                <span>Tiếp tục với Google</span>
+            </button>
+
+            <div class="footer-text">
+                Dự án Khoa học Kỹ thuật Lớp 12
+            </div>
+        </div>
+    </div>
+
+    <script src="shared-loading.js" data-auto-page-load></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyChybYZOq1UPBexD0JCCWLCqN6Gt2iOabQ",
+            authDomain: "ai4green-final.firebaseapp.com",
+            projectId: "ai4green-final",
+            storageBucket: "ai4green-final.firebasestorage.app",
+            messagingSenderId: "408859376522",
+            appId: "1:408859376522:web:6c354652d0178cd99ae673",
+            measurementId: "G-6YDH51335W"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        const btn = document.getElementById('googleLoginBtn');
+
+        btn.addEventListener('click', async () => {
+            try {
+                btn.style.opacity = '0.7';
+                btn.innerHTML = `<span><i class="ri-loader-4-line ri-spin"></i> Đang kết nối...</span>`;
+
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+
+                // Success message
+                console.log('Đăng nhập thành công!', user.displayName);
+
+                setTimeout(() => {
+                    const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
+                    sessionStorage.removeItem('redirectAfterLogin');
+
+                    if (redirectUrl && redirectUrl !== "null" && redirectUrl !== "") {
+                        window.location.href = redirectUrl;
+                    } else {
+                        window.location.href = "home/index.html";
+                    }
+                }, 500);
+
+            } catch (error) {
+                console.error("Lỗi:", error);
+
+                let msg = "Có lỗi xảy ra. Vui lòng thử lại.";
+                if (error.code === 'auth/popup-closed-by-user') msg = "Bạn đã đóng cửa sổ đăng nhập.";
+
+                alert(msg);
+
+                btn.style.opacity = '1';
+                btn.innerHTML = `<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="26" height="26" alt="Google"><span>Tiếp tục với Google</span>`;
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI 4 Green – Detect vật liệu</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="../toast.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
+
+  <!-- Loading System -->
+  <link rel="stylesheet" href="../shared-loading.css" />
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="home-button.css" />
+
+
+
+</head>
+
+<body class="min-h-screen bg-[#f1f5f9] text-slate-800 font-medium pb-12">
+
+  <div id="toast-container"></div>
+
+  <div class="max-w-7xl mx-auto px-4 py-6">
+
+    <header class="mb-8 flex flex-col items-center">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-6">
+        AI 4 Green <span class="text-emerald-600">Detect</span>
+      </h1>
+
+      <div class="stepper w-full max-w-3xl">
+        <div class="stepper-track">
+          <div id="stepUpload" class="step-block step-active">
+            <div class="step-circle">1</div>
+            <span class="step-label hidden sm:block whitespace-nowrap">Detect ảnh</span>
+          </div>
+
+          <div class="step-line"></div>
+
+          <div id="stepDashboard" class="step-block opacity-60 grayscale">
+            <div class="step-circle">2</div>
+            <span class="step-label hidden sm:block whitespace-nowrap">Chọn dự án</span>
+          </div>
+
+          <div class="step-line"></div>
+
+          <div id="stepGuide" class="step-block opacity-60 grayscale">
+            <div class="step-circle">3</div>
+            <span class="step-label hidden sm:block whitespace-nowrap">Thực hành</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- STEP 1 - SIMPLE & CLEAN -->
+    <div id="screenUpload" class="flex flex-col gap-6 fade-in">
+
+      <!-- Main Upload Card - Simple Design -->
+      <section class="upload-simple-card">
+        <div class="upload-simple-content">
+
+          <!-- Header -->
+          <div class="text-center mb-8">
+            <div class="upload-icon-simple">
+              <i class="ri-camera-3-line"></i>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3 leading-tight">
+              Chụp ảnh <span class="text-emerald-500">rác tái chế</span>
+            </h2>
+            <p class="text-slate-500 text-base max-w-xl mx-auto">
+              Gom vật liệu lại gần nhau, đảm bảo đủ ánh sáng để AI nhận diện chính xác
+            </p>
+          </div>
+
+          <!-- Drop Zone - Simple -->
+          <div id="dropZone" class="drop-zone-simple">
+            <i class="ri-upload-cloud-2-line"></i>
+            <p class="drop-zone-text">Kéo thả ảnh vào đây hoặc click để chọn</p>
+            <span class="drop-zone-hint">JPG, PNG, WEBP</span>
+          </div>
+
+          <!-- Buttons - Simple -->
+          <div class="upload-buttons-simple">
+            <button id="pickImageButton" class="btn-simple btn-primary" type="button">
+              <i class="ri-image-add-line"></i>
+              <span>Chọn ảnh</span>
+            </button>
+            <button id="detectButton" disabled class="btn-simple btn-detect" type="button">
+              <i class="ri-search-eye-line"></i>
+              <span>Phân tích</span>
+            </button>
+            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <!-- Status - Simple -->
+          <div class="status-simple">
+            <span id="statusDot" class="status-dot-simple"></span>
+            <span id="statusText" class="status-text-simple">Chưa có ảnh nào được chọn</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Tips with Images -->
+      <section class="tips-with-images">
+        <div class="tips-header-simple">
+          <i class="ri-lightbulb-flash-line"></i>
+          <div>
+            <h3>Mẹo chụp ảnh chuẩn xác</h3>
+            <p>Làm đúng để kết quả Detect chính xác hơn</p>
+          </div>
+        </div>
+
+        <div class="tips-images-grid">
+          <!-- Bad Example -->
+          <div class="tips-image-card tips-bad-card">
+            <div class="tips-image-wrapper">
+              <img src="https://i.postimg.cc/Z5z6ZjZR/image.png" alt="Ảnh chụp sai">
+              <div class="tips-image-badge tips-badge-bad">
+                <i class="ri-close-circle-fill"></i>
+                <span>Không nên</span>
+              </div>
+            </div>
+            <ul class="tips-image-list">
+              <li><i class="ri-close-line"></i> Ảnh mờ, thiếu sáng</li>
+              <li><i class="ri-close-line"></i> Nền rối, vật liệu nhỏ</li>
+              <li><i class="ri-close-line"></i> Bị che khuất</li>
+            </ul>
+          </div>
+
+          <!-- Good Example -->
+          <div class="tips-image-card tips-good-card">
+            <div class="tips-image-wrapper">
+              <img src="https://i.postimg.cc/HnGbxt5K/image.png" alt="Ảnh chụp đúng">
+              <div class="tips-image-badge tips-badge-good">
+                <i class="ri-checkbox-circle-fill"></i>
+                <span>Nên làm</span>
+              </div>
+            </div>
+            <ul class="tips-image-list">
+              <li><i class="ri-check-line"></i> Ánh sáng đủ, rõ nét</li>
+              <li><i class="ri-check-line"></i> Nền đơn giản</li>
+              <li><i class="ri-check-line"></i> Vật liệu nổi bật</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- STEP 2 -->
+    <section id="screenDashboard"
+      class="hidden bg-white rounded-[32px] shadow-xl shadow-slate-200/60 overflow-hidden border border-white min-h-[600px] fade-in mt-8">
+      <div class="p-8 lg:p-12 h-full flex flex-col">
+        <div
+          class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 border-b border-slate-100 pb-6">
+          <div>
+            <span class="step-kicker">Bước 2</span>
+            <h2 class="text-3xl font-extrabold text-slate-900">Kết quả & Đề xuất</h2>
+          </div>
+
+          <button id="backToUpload"
+            class="text-sm font-bold text-slate-600 bg-slate-100 px-5 py-3 rounded-xl hover:bg-slate-200 transition flex items-center gap-2"
+            type="button">
+            <i class="ri-arrow-left-line"></i> Chọn lại ảnh
+          </button>
+        </div>
+
+        <div class="mb-4">
+          <h3 class="font-bold text-slate-700 mb-4 flex items-center gap-2 text-lg">
+            <i class="ri-file-list-3-line text-blue-500"></i> Danh sách vật liệu tìm thấy
+          </h3>
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+            <table class="w-full text-left">
+              <tbody id="materialTableBody">
+                <tr>
+                  <td colspan="2" class="p-6 text-slate-400 italic text-center">Đang tải dữ liệu...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="relative mb-12 mt-4">
+          <div id="toggleManualAddBtn"
+            class="relative z-10 flex flex-col items-center justify-center cursor-pointer group"
+            onclick="toggleManualSection()">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t-2 border-solid border-slate-200 group-hover:border-emerald-400 transition">
+              </div>
+            </div>
+            <div class="relative bg-white px-4">
+              <div
+                class="w-12 h-12 rounded-full bg-white border-2 border-slate-200 text-slate-400 group-hover:border-emerald-500 group-hover:text-emerald-600 group-hover:shadow-lg flex items-center justify-center transition-all duration-300 transform group-hover:scale-110">
+                <i id="toggleIcon" class="ri-add-line text-2xl font-bold transition-transform duration-300"></i>
+              </div>
+            </div>
+            <span
+              class="mt-2 text-xs font-extrabold text-slate-400 uppercase tracking-widest group-hover:text-emerald-600 transition-colors bg-white px-2">
+              Thêm vật liệu
+            </span>
+          </div>
+
+          <div id="manualAddSection" class="hidden mt-6 transition-all duration-500 ease-in-out">
+            <div class="bg-emerald-50 p-6 rounded-3xl border border-emerald-100 animate-fade-in-down shadow-inner">
+              <div class="flex flex-col sm:flex-row gap-4 items-end">
+                <div class="flex-1 w-full">
+                  <label class="block text-xs font-bold text-emerald-700 uppercase mb-2 ml-1">Chọn vật liệu</label>
+                  <select id="manualMaterialSelect"
+                    class="w-full h-12 rounded-xl border-emerald-200 font-bold text-slate-700 focus:ring-emerald-500 bg-white shadow-sm"></select>
+                </div>
+                <div class="w-full sm:w-32">
+                  <label class="block text-xs font-bold text-emerald-700 uppercase mb-2 ml-1">Số lượng</label>
+                  <input id="manualMaterialQty" type="number" value="1" min="1"
+                    class="w-full h-12 rounded-xl border-emerald-200 font-bold text-center text-slate-700 focus:ring-emerald-500 bg-white shadow-sm">
+                </div>
+                <button id="manualMaterialAddBtn"
+                  class="w-full sm:w-auto h-12 px-8 rounded-xl bg-emerald-500 text-white font-bold shadow-md hover:bg-emerald-600 flex items-center justify-center gap-2"
+                  type="button">
+                  <i class="ri-check-line text-xl"></i> OK
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="projectSuggestionCTA"
+          class="py-10 flex flex-col items-center justify-center text-center border-t border-slate-100">
+          <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-6">
+            <i class="ri-lightbulb-flash-line text-4xl text-emerald-600"></i>
+          </div>
+          <h3 class="text-2xl font-extrabold text-slate-800 mb-3">Bạn đã có đủ vật liệu chưa?</h3>
+          <p class="text-slate-500 mb-8 max-w-md mx-auto">Hãy chắc chắn danh sách bên trên đã đủ những gì bạn có. AI sẽ
+            tìm dự án phù hợp nhất với số nguyên liệu này.</p>
+          <button id="btnShowSuggestions"
+            class="bg-slate-900 text-white px-8 py-4 rounded-2xl text-lg font-bold shadow-xl shadow-slate-300 hover:bg-emerald-600 hover:shadow-emerald-200 hover:-translate-y-1 transition-all flex items-center gap-3"
+            type="button">
+            <i class="ri-magic-line"></i> Phân tích & Tìm dự án
+          </button>
+        </div>
+
+        <div id="projectResultsArea" class="hidden animate-fade-in-up">
+          <div
+            class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6 pt-8 border-t border-slate-100">
+            <h3 class="font-extrabold text-slate-800 text-2xl flex items-center gap-2">
+              🚀 Dự án đề xuất
+              <span id="projectSummary"
+                class="text-sm bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">...</span>
+            </h3>
+            <div class="flex flex-wrap gap-2">
+              <select id="filterDifficulty"
+                class="h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-600 focus:ring-emerald-500 cursor-pointer min-w-[140px]">
+                <option value="all">Độ khó</option>
+                <option value="Dễ">Dễ</option>
+                <option value="Trung bình">Vừa</option>
+                <option value="Khó">Khó</option>
+              </select>
+              <select id="filterField"
+                class="h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-600 focus:ring-emerald-500 cursor-pointer min-w-[140px]">
+                <option value="all">Lĩnh vực</option>
+                <option value="Science">Science</option>
+                <option value="Technology">Tech</option>
+                <option value="Engineering">Eng</option>
+                <option value="Art">Art</option>
+                <option value="Math">Math</option>
+              </select>
+              <select id="filterPurpose"
+                class="h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-600 focus:ring-emerald-500 cursor-pointer min-w-[140px]">
+                <option value="all">Mục đích</option>
+              </select>
+            </div>
+          </div>
+          <div id="projectList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-8"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="screenGuide"
+      class="hidden bg-white rounded-[32px] shadow-xl shadow-slate-200/60 overflow-hidden border border-white min-h-[700px] fade-in mt-8">
+      <div class="h-full flex flex-col">
+
+        <div
+          class="p-6 lg:p-8 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white sticky top-0 z-20">
+          <div>
+            <span
+              class="text-emerald-600 font-extrabold text-xs tracking-widest uppercase mb-2 block flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Hướng dẫn thực hành
+            </span>
+            <h2 id="guideTitle" class="text-2xl lg:text-3xl font-extrabold text-slate-900 leading-tight">Tên dự án</h2>
+          </div>
+
+          <div class="flex gap-3">
+            <button id="backToDashboard"
+              class="text-sm font-bold text-slate-600 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 hover:text-emerald-600 flex items-center gap-2 transition"
+              type="button">
+              <i class="ri-arrow-left-line"></i> Quay lại
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-8">
+          <div class="grid xl:grid-cols-[1fr_350px] gap-8">
+
+            <div class="flex flex-col gap-6">
+              <div id="guideMediaContainer"
+                class="canva-wrapper w-full bg-slate-100 rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative">
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
+                  <i class="ri-loader-4-line animate-spin text-4xl mb-2"></i>
+                  <p>Đang tải Slide hướng dẫn...</p>
+                </div>
+              </div>
+
+              <div
+                class="mt-4 flex flex-col items-center justify-center text-center p-8 bg-emerald-50 rounded-3xl border border-emerald-100 border-dashed border-2">
+                <h3 class="text-xl font-bold text-emerald-800 mb-2">🎉 Bạn đã hoàn thành sản phẩm?</h3>
+                <p class="text-emerald-600 mb-6 text-sm">Đừng quên chụp ảnh lại và khoe với mọi người nhé!</p>
+
+                <button id="btnFinishProject"
+                  class="btn-celebrate relative overflow-hidden bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-lg px-10 py-4 rounded-2xl shadow-lg shadow-emerald-200 transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 w-full sm:w-auto"
+                  type="button">
+                  <i class="ri-trophy-line text-xl"></i>
+                  <span>Em đã làm xong!</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-6">
+
+              <div class="bg-yellow-50 border border-yellow-100 p-5 rounded-2xl relative">
+                <i
+                  class="ri-lightbulb-flash-line absolute -top-3 -right-3 w-10 h-10 bg-yellow-400 text-white flex items-center justify-center rounded-full text-xl shadow-md"></i>
+                <h4 class="font-bold text-yellow-700 uppercase text-xs tracking-wider mb-2">Mẹo nhỏ cho bạn</h4>
+                <p class="text-yellow-800 text-sm font-medium leading-relaxed">
+                  Hãy đọc kỹ từng slide. Nếu gặp khó khăn, hãy nhờ người lớn hỗ trợ ở các bước dùng kéo hoặc keo dán
+                  nhé!
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white border border-slate-100 p-4 rounded-2xl text-center shadow-sm">
+                  <p class="text-xs text-slate-400 font-bold uppercase mb-1">Thời gian</p>
+                  <p id="guideTimeDisplay" class="text-lg font-extrabold text-slate-700">--</p>
+                </div>
+                <div class="bg-white border border-slate-100 p-4 rounded-2xl text-center shadow-sm">
+                  <p class="text-xs text-slate-400 font-bold uppercase mb-1">Độ khó</p>
+                  <p id="guideDiffDisplay" class="text-lg font-extrabold text-slate-700">--</p>
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="bg-slate-50 px-5 py-3 border-b border-slate-100">
+                  <h4 class="font-bold text-slate-700 text-sm flex items-center gap-2">
+                    <i class="ri-list-check text-blue-500"></i> Kiểm tra vật liệu
+                  </h4>
+                </div>
+                <div class="p-5 max-h-[300px] overflow-y-auto scrollbar-thin">
+                  <ul id="guideMaterials" class="space-y-3 text-sm"></ul>
+                </div>
+              </div>
+
+              <div id="guideSafetyAlert"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Home Button -->
+  <a href="../index.html" class="home-btn-detect">
+    <i class="ri-home-5-fill"></i>
+    <span>Về Trang Chủ</span>
+  </a>
+
+  <script src="../shared-loading.js" data-auto-page-load></script>
+  <script type="module" src="main.js"></script>
+
+  <script>
+    function toggleManualSection() {
+      const section = document.getElementById('manualAddSection');
+      const icon = document.getElementById('toggleIcon');
+      if (section.classList.contains('hidden')) {
+        section.classList.remove('hidden');
+        icon.classList.add('rotate-45');
+        icon.parentElement.classList.add('border-emerald-500', 'text-emerald-600');
+      } else {
+        section.classList.add('hidden');
+        icon.classList.remove('rotate-45');
+        icon.parentElement.classList.remove('border-emerald-500', 'text-emerald-600');
+      }
+    }
+  </script>
+  <!-- Cloudflare Pages Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js'
+    data-cf-beacon='{"token": "afb7f1b9d23b4552907161f165b48069"}'></script><!-- Cloudflare Pages Analytics -->
+</body>
+
+</html>

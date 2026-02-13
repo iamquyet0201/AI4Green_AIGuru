@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'doducquyetlop5a@gmail.com';
+    }
+
+    function isOwnerByField(fieldName) {
+      return signedIn()
+        && (fieldName in resource.data)
+        && resource.data[fieldName] == request.auth.uid;
+    }
+
+    function isCreatingOwnerByField(fieldName) {
+      return signedIn()
+        && (fieldName in request.resource.data)
+        && request.resource.data[fieldName] == request.auth.uid;
+    }
+
+    // =========================
+    // USERS
+    // =========================
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
+
+      match /history/{docId} {
+        allow read, create, update, delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
+      }
+    }
+
+    // =========================
+    // POSTS
+    // =========================
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update: if signedIn();
+      allow delete: if signedIn() && (isAdmin() || request.auth.uid == resource.data.author_id);
+    }
+
+    // =========================
+    // PROJECTS
+    // =========================
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update: if signedIn();
+      allow delete: if signedIn() && (isAdmin() || request.auth.uid == resource.data.author_id);
+    }
+
+    // =========================
+    // LESSONS
+    // =========================
+    match /lessons/{lessonId} {
+
+      // READ
+      allow read: if isAdmin()
+        || (("isPublic" in resource.data) && resource.data.isPublic == true)
+        || signedIn();
+
+      // CREATE
+      // Bắt buộc phải có authorId đúng uid, trừ admin
+      allow create: if isAdmin()
+        || (isCreatingOwnerByField("authorId"));
+
+      // UPDATE
+      // Admin: toàn quyền
+      // Owner: sửa được nếu authorId đã là của họ
+      // Trường hợp lesson cũ thiếu authorId: cho phép user set authorId đúng uid, nhưng chỉ khi trước đó chưa có authorId
+      // Đồng thời chặn việc đổi authorId sang người khác
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && (
+            isOwnerByField("authorId")
+            || (
+              !("authorId" in resource.data)
+              && ("authorId" in request.resource.data)
+              && request.resource.data.authorId == request.auth.uid
+            )
+          )
+          && (
+            // authorId không được đổi (trừ case vừa set từ trống)
+            !("authorId" in resource.data)
+            || request.resource.data.authorId == resource.data.authorId
+          )
+        );
+
+      // DELETE
+      allow delete: if isAdmin() || isOwnerByField("authorId");
+    }
+
+    // =========================
+    // LESSON_PROJECTS
+    // =========================
+    match /lesson_projects/{projectId} {
+      allow read: if isAdmin() || (signedIn() && ("authorId" in resource.data) && request.auth.uid == resource.data.authorId);
+      allow create: if isAdmin() || (signedIn() && ("authorId" in request.resource.data) && request.resource.data.authorId == request.auth.uid);
+      allow update, delete: if isAdmin() || (signedIn() && ("authorId" in resource.data) && request.auth.uid == resource.data.authorId);
+    }
+
+    // =========================
+    // DEFAULT DENY
+    // =========================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
