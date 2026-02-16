@@ -5,7 +5,7 @@ import { getFirestore, collection, query, where, getDocs, limit } from "https://
 // 1. CẤU HÌNH & KHỞI TẠO
 // =============================
 const CONFIG = {
-    DETECT_API: "https://cd475c4581a3.ngrok-free.app/predict/",
+    DETECT_API: "https://codedr-ai4green.hf.space/predict/",
     COMPRESSION: { maxWidth: 1024, quality: 0.7 },
     // Đường dẫn từ /detect sang /community
     COMMUNITY_URL: "../community/index.html",
